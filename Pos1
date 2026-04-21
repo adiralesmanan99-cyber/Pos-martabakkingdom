@@ -1,0 +1,48 @@
+import React, { useState } from "react"; import { Card, CardContent } from "@/components/ui/card"; import { Button } from "@/components/ui/button"; import { Input } from "@/components/ui/input";
+
+const menuItems = [ { id: 1, name: "Martabak Telor", basePrice: 20000 }, { id: 2, name: "Terang Bulan", basePrice: 28000 }, ];
+
+const levels = [ { name: "Biasa", price: 0 }, { name: "Spesial", price: 8000 }, { name: "Istimewa", price: 15000 }, { name: "Super", price: 25000 }, ];
+
+export default function POSApp() { const [cart, setCart] = useState([]); const [note, setNote] = useState("");
+
+const addToCart = (item, level) => { const newItem = { name: ${item.name} - ${level.name}, price: item.basePrice + level.price, note: note, }; setCart([...cart, newItem]); setNote(""); };
+
+const getTotal = () => { return cart.reduce((total, item) => total + item.price, 0); };
+
+const clearCart = () => { setCart([]); };
+
+return ( <div className="p-4 grid grid-cols-2 gap-4"> <div> <h1 className="text-xl font-bold mb-4">Menu</h1> {menuItems.map((item) => ( <Card key={item.id} className="mb-3"> <CardContent> <p className="font-semibold mb-2">{item.name}</p> {levels.map((lvl, idx) => ( <Button key={idx} className="mr-2 mb-2" onClick={() => addToCart(item, lvl)} > {lvl.name} </Button> ))} </CardContent> </Card> ))}
+
+<Input
+      placeholder="Catatan (opsional)..."
+      value={note}
+      onChange={(e) => setNote(e.target.value)}
+    />
+  </div>
+
+  <div>
+    <h1 className="text-xl font-bold mb-4">Keranjang</h1>
+    {cart.map((item, index) => (
+      <div key={index} className="mb-2 border-b pb-1">
+        <div className="flex justify-between">
+          <span>{item.name}</span>
+          <span>Rp {item.price}</span>
+        </div>
+        {item.note && (
+          <p className="text-sm">Catatan: {item.note}</p>
+        )}
+      </div>
+    ))}
+
+    <div className="mt-4 font-bold text-lg">
+      Total: Rp {getTotal()}
+    </div>
+
+    <Button className="mt-4 w-full" onClick={clearCart}>
+      Bayar & Selesai
+    </Button>
+  </div>
+</div>
+
+); }
